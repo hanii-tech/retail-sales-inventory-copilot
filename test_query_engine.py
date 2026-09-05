@@ -19,8 +19,11 @@ class QueryEngineTests(unittest.TestCase):
 	def test_routes_supported_questions(self) -> None:
 		examples = {
 			"How much did we sell?": "sales_summary",
+			"what are the sales": "sales_summary",
 			"Which products sell the most?": "product_performance",
+			"which product sell the most": "product_performance",
 			"Which product is our best seller?": "product_performance",
+			"what are the best selling product": "product_performance",
 			"Which products need reordering?": "replenishment_needs",
 			"Which products are at risk?": "stockout_risks",
 			"What are our daily sales?": "daily_sales_trend",

@@ -41,20 +41,19 @@ def _daily_sales_trend(data: RetailData) -> list[Any]:
 
 _ROUTES: tuple[tuple[str, tuple[str, ...], Callable[..., Any]], ...] = (
 	("replenishment_needs", ("reorder", "replenish", "restock", "buy more", "place an order"), replenishment_needs),
-	("stockout_risks", ("stockout", "stock out", "run out", "at risk", "risk", "going out of stock", ), stockout_risks),
+	("stockout_risks", ("stockout", "stock out", "run out", "at risk", "risk", "going out of stock", "go out of stock", "out of stock", "running low" ), stockout_risks),
 	("slow_moving_products", ("slow moving", "slow-moving", "not moving", "not selling", "dead stock", "low selling products", "poor selling products", "least selling products"), slow_moving_products),
 	("daily_sales_trend", ("daily", "per day", "each day", "day by day"), _daily_sales_trend),
 	("sales_trend", ("trend", "trending", "over time", "month by month", "monthly"), sales_trend),
 	("product_performance", ("top product", "best product", "best seller", "best-selling", "products sell", "products selling", "product performance", "highest selling products", "best performing products"), product_performance),
-	("store_performance", ("top store", "best store", "stores sell", "store performance", "store comparison", "highest selling store", "best performing store", "highest selling store", "compare stores" ), store_performance),
-	("days_of_cover", ("days of cover", "how long will store last", "stock coverage", "how long will stock last", "days of stock", "how many days will stock last"), days_of_cover),
-	("inventory_levels", ("inventory", "stock level", "stock levels", "current stock", "how much stock", "stock availability", "available stock", "stock status", "what stock do we have", "stocks left in the stores", ), inventory_levels),
-	("sales_summary", ("how much did we sell", "total sales", "sales summary", "revenue", "profit", "sales performance", "total units sold", "overall sales", "overall revenue", "total profit", "overall profit"), sales_summary),
+	("store_performance", ("top store", "best store", "stores sell", "stores perform best", "store performance", "store comparison", "highest selling store", "best performing store", "highest selling store", "compare stores" ), store_performance),
+	("days_of_cover", ("days of cover", "how long will store last", "stock coverage", "how long will stock last...", ), days_of_cover),
+	("inventory_levels", ("inventory", "stock level", "stock levels", "current stock", "stock on hand", "inventory levels", "inventory insights"), inventory_levels),
 )
 
-
 def _normalize(question: str) -> str:
-	return re.sub(r"\s+", " ", question.casefold().strip())
+	normalized = question.casefold().replace("-", " ")
+	return re.sub(r"\s+", " ", normalized.strip())
 
 
 def recognize_question(question: str) -> QueryIntent:
@@ -64,6 +63,13 @@ def recognize_question(question: str) -> QueryIntent:
 		raise UnknownQuestionError("Please enter a manager question.")
 
 	normalized = _normalize(question)
+	words = set(re.findall(r"[a-z]+", normalized))
+	if {"what", "are", "the", "sales"}.issubset(words):
+		return QueryIntent(name="sales_summary", function=sales_summary)
+	if "sell" in words and ("most" in words or "best" in words) and {"product", "products"} & words:
+		return QueryIntent(name="product_performance", function=product_performance)
+	if {"best", "selling", "product"}.issubset(words):
+		return QueryIntent(name="product_performance", function=product_performance)
 	for name, phrases, function in _ROUTES:
 		if any(phrase in normalized for phrase in phrases):
 			return QueryIntent(name=name, function=function)

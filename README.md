@@ -2,12 +2,9 @@ PS03 – Retail: Sales and Inventory Copilot
 
 # Retail Sales and Inventory Copilot
 
----
-
 ## Description
 
 An AI-powered decision-support tool that helps retail store managers analyze sales and inventory through natural-language questions. Python performs the deterministic analytics, while Gemini provides concise, evidence-based explanations and recommendations for sales trends, inventory levels, replenishment, stockout risks, and slow-moving products.
----
 
 ## Problem Statement
 
@@ -26,7 +23,6 @@ The goal is to provide a decision-support copilot for sales, inventory, and
 replenishment decisions. This is more than a generic chatbot: every answer is
 grounded in deterministic calculations from the retail data.
 
----
 
 ## Solution
 
@@ -38,7 +34,6 @@ explain that evidence in concise manager-friendly language.
 When Gemini is unavailable, the application still displays the deterministic
 Python result. This keeps the core decision support usable without an API call.
 
----
 
 ## Features
 
@@ -55,27 +50,64 @@ Python result. This keeps the core decision support usable without an API call.
 - Conversation history during the current Streamlit session
 - Friendly handling for empty, unknown, or failed requests
 
----
 
 ## Architecture
 
 ```text
-												 app.py
-								 orchestrator and Streamlit UI
-										/          |          \
-									 /           |           \
-						 Dashboard       Chat        Errors
-																|
-												 query_engine.py
-										deterministic intent routing
-																|
-													analytics.py
-									sales and inventory calculations
-																|
-											 gemini_service.py
-									 evidence-grounded explanation
-																|
-														 Gemini
+┌─────────────────────┐
+│    STORE MANAGER    │
+│ Natural-language Q. │
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│       app.py        │
+│ Streamlit UI +      │
+│ Application Flow    │
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│  query_engine.py    │
+│ Intent Recognition  │
+│ & Query Routing     │
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│    analytics.py     │
+│ Deterministic       │
+│ Sales & Inventory   │
+│ Analytics           │
+└──────────┬──────────┘
+           │
+        Evidence
+           ▼
+┌─────────────────────┐
+│ gemini_service.py   │
+│ Evidence-Grounded   │
+│ AI Explanation      │
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│       GEMINI        │
+│ Natural-Language    │
+│ Response            │
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│    STORE MANAGER    │
+│ Insights + Actions  │
+└─────────────────────┘
+
+DATA
+┌─────────────────────┐
+│  data_loader.py     │
+│ CSV → RetailData    │
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│       data/         │
+│ Products • Stores   │
+│ Sales • Inventory   │
+└─────────────────────┘
 ```
 
 ### Module Responsibilities
@@ -91,7 +123,6 @@ Python result. This keeps the core decision support usable without an API call.
 - `app.py`: orchestrates loading, dashboard rendering, chat, session history,
 	and error handling.
 
----
 
 ## How Python Analytics and Gemini Work
 
@@ -120,7 +151,6 @@ Days of Cover = Current Stock / Average Daily Sales
 Replenishment Need when Current Stock <= Reorder Level
 Slow-Moving Products = Products in the bottom 25% of units sold
 ```
----
 
 ## Dataset Description
 
@@ -140,7 +170,6 @@ and sales dated throughout 2025. The loader validates required columns, data
 types, IDs, foreign-key references, sales calculations, inventory arithmetic,
 stockout flags, and current-versus-latest historical stock.
 
----
 
 ## Supported Questions
 
@@ -182,7 +211,6 @@ Which products are not selling?
 Question recognition is currently deterministic and phrase-based. Unsupported
 questions receive a clear message instead of an invented answer.
 
----
 
 ## Setup
 
@@ -210,7 +238,6 @@ http://localhost:8000
 The direct `python app.py` launcher starts Streamlit internally, so the
 hackathon command does not need to be changed to `streamlit run app.py`.
 
----
 
 ## Gemini API Key Setup
 
@@ -230,7 +257,6 @@ Restart the application after changing the key. `.env` is excluded by
 `.gitignore`; never commit a real API key. If the key is missing or Gemini
 fails, the application shows the deterministic analytics result instead.
 
----
 
 ## Example Questions and Responses
 
@@ -267,7 +293,6 @@ Action: Place replenishment order
 This question is routed to daily aggregation and returns dated results such as
 `2025-01-01`, rather than only monthly totals.
 
----
 
 ## Testing
 
@@ -280,7 +305,6 @@ Run the test suite with:
 The tests cover data-driven analytics, question routing, and Gemini service
 success and failure behavior.
 
----
 
 ## Limitations
 
@@ -295,7 +319,20 @@ success and failure behavior.
 - The app keeps conversation history only for the current Streamlit session.
 - Gemini responses require a valid API key and network access.
 
----
+
+## Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Sales Analysis
+![Sales Analysis](screenshots/sales_query.png)
+
+### Replenishment Insights
+![Replenishment](screenshots/replenishment_query.png)
+
+### Stockout Risk
+![Stockout Risk](screenshots/stockout_risk.png)
 
 ## Synthetic-Data Disclosure
 
@@ -306,10 +343,7 @@ and replenishment signals should not be treated as operational records or
 production forecasts. The dataset is intended to demonstrate the architecture,
 analytics workflow, and manager-facing copilot experience.
 
----
 
 ## Author 
 
 Harini T
-
----

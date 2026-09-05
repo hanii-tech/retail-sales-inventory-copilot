@@ -38,8 +38,35 @@ def _records_for_display(result: Any, limit: int = 10) -> list[dict[str, Any]]:
 def _evidence_text(result: Any, limit: int = 10) -> str:
 	if isinstance(result, (list, tuple)):
 		items = result[:limit]
-		return "\n".join(str(item) for item in items) or "No matching results."
+		return "\n\n".join(_format_result(item) for item in items) or "No matching results."
 	return str(result)
+
+
+def _format_result(result: Any) -> str:
+	"""Convert analytics dataclasses into concise manager-readable evidence."""
+
+	if not is_dataclass(result):
+		return str(result)
+	fields = asdict(result)
+	labels = {
+		"product_id": "Product ID",
+		"product_name": "Product",
+		"store_id": "Store ID",
+		"store_name": "Store",
+		"city": "City",
+		"category": "Category",
+		"units_sold": "Units sold",
+		"revenue": "Revenue",
+		"profit": "Profit",
+		"current_stock": "Stock",
+		"reorder_level": "Reorder level",
+		"days_of_cover": "Days of cover",
+		"lead_time_days": "Lead time",
+		"historical_stockouts": "Historical stockouts",
+		"recommendation": "Action",
+		"current_stock_units": "Current stock",
+	}
+	return " | ".join(f"{labels.get(key, key.replace('_', ' ').title())}: {value}" for key, value in fields.items())
 
 
 def _deterministic_fallback(intent_name: str, result: Any) -> str:
@@ -52,7 +79,7 @@ def _deterministic_fallback(intent_name: str, result: Any) -> str:
 			f"Gross profit: ${result.total_profit:,.2f}\n"
 			f"Profit margin: {result.profit_margin:.1%}"
 		)
-	return _evidence_text(result)
+	return _format_result(result) if is_dataclass(result) else _evidence_text(result)
 
 
 def _clean_answer_for_display(answer: str) -> str:
@@ -116,9 +143,9 @@ def _show_chat(data: RetailData) -> None:
 			result = intent.function(data)
 			try:
 				answer = generate_response(question, result)
-			except GeminiServiceError:
+			except GeminiServiceError as error:
 				answer = (
-					"Gemini is currently unavailable. Here are the deterministic results "
+					f"Gemini is currently unavailable ({error}). Here are the deterministic results "
 					f"for **{intent.name.replace('_', ' ')}**:\n\n"
 					f"```text\n{_deterministic_fallback(intent.name, result)}\n```"
 				)

@@ -3,12 +3,24 @@ import unittest
 from unittest.mock import patch, MagicMock
 
 from gemini_service import (
+	_format_evidence,
     generate_response,
     GeminiServiceError,
 )
 
 
 class TestGeminiService(unittest.TestCase):
+
+    def test_dataclass_evidence_is_labeled(self):
+        class Evidence:
+            __dataclass_fields__ = {"product_name": None, "current_stock": None}
+            product_name = "Remote Control Car"
+            current_stock = 7
+
+        formatted = _format_evidence([Evidence()])
+
+        self.assertIn("Product Name: Remote Control Car", formatted)
+        self.assertIn("Current Stock: 7", formatted)
 
     def test_empty_question_is_rejected(self):
         with self.assertRaises(ValueError):

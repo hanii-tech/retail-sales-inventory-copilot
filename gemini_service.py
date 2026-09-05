@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-MODEL_NAME = "gemini-3.7-flash"
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 
 
 class GeminiServiceError(Exception):
@@ -55,9 +55,20 @@ def _format_evidence(result: Any) -> str:
         if not result:
             return "No matching analytics results were found."
 
-        return "\n".join(str(item) for item in result)
+        return "\n\n".join(_format_record(item) for item in result)
 
     return str(result)
+
+
+def _format_record(record: Any) -> str:
+    """Format a dataclass result as labeled evidence for Gemini."""
+
+    if hasattr(record, "__dataclass_fields__"):
+        values = {
+            field: getattr(record, field) for field in record.__dataclass_fields__
+        }
+        return " | ".join(f"{key.replace('_', ' ').title()}: {value}" for key, value in values.items())
+    return str(record)
 
 
 def generate_response(question: str, analytics_result: Any) -> str:
@@ -103,5 +114,5 @@ Keep the response concise and actionable.
 
     except Exception as exc:
         raise GeminiServiceError(
-            f"Gemini request failed: {exc}"
+            f"{type(exc).__name__}: {exc}"
         ) from exc
