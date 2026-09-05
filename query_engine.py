@@ -49,6 +49,7 @@ _ROUTES: tuple[tuple[str, tuple[str, ...], Callable[..., Any]], ...] = (
 	("store_performance", ("top store", "best store", "stores sell", "stores perform best", "store performance", "store comparison", "highest selling store", "best performing store", "highest selling store", "compare stores" ), store_performance),
 	("days_of_cover", ("days of cover", "how long will store last", "stock coverage", "how long will stock last...", ), days_of_cover),
 	("inventory_levels", ("inventory", "stock level", "stock levels", "current stock", "stock on hand", "inventory levels", "inventory insights"), inventory_levels),
+	("sales_summary", ("how much did we sell", "what are the sales", "total sales", "sales summary", "total revenue", "revenue", "total profit", "profit", "sales performance", "total units sold", "overall sales", "overall revenue", "overall profit"), sales_summary),
 )
 
 def _normalize(question: str) -> str:

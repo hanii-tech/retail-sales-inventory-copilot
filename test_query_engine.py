@@ -20,6 +20,8 @@ class QueryEngineTests(unittest.TestCase):
 		examples = {
 			"How much did we sell?": "sales_summary",
 			"what are the sales": "sales_summary",
+				"What is our total revenue?": "sales_summary",
+				"How much profit did we make?": "sales_summary",
 			"Which products sell the most?": "product_performance",
 			"which product sell the most": "product_performance",
 			"Which product is our best seller?": "product_performance",

@@ -29,10 +29,73 @@ def get_data() -> RetailData:
 	return load_data()
 
 
+def _apply_styles() -> None:
+	"""Apply consistent typography and spacing to the Streamlit dashboard."""
+
+	st.markdown(
+		"""
+		<style>
+		@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+		:root {
+			--app-font: 'DM Sans', 'Segoe UI', sans-serif;
+		}
+
+		html, body, [class*="css"], .stApp {
+			font-family: var(--app-font) !important;
+		}
+
+		.stApp h1, .stApp h2, .stApp h3 {
+			font-family: var(--app-font) !important;
+			font-weight: 700;
+			letter-spacing: 0;
+		}
+
+		.stMetric label {
+			font-size: 0.85rem;
+			font-weight: 600;
+		}
+
+		.stMetric [data-testid="stMetricValue"] {
+			font-size: 1.7rem;
+			line-height: 1.2;
+			font-weight: 700;
+		}
+
+		[data-testid="stDataFrame"] {
+			font-size: 0.88rem;
+		}
+		</style>
+		""",
+		unsafe_allow_html=True,
+	)
+
+
 def _records_for_display(result: Any, limit: int = 10) -> list[dict[str, Any]]:
 	if not isinstance(result, (list, tuple)):
 		return []
-	return [asdict(item) if is_dataclass(item) else {"value": item} for item in result[:limit]]
+	label_overrides = {
+		"product_id": "Product ID",
+		"product_name": "Product",
+		"store_id": "Store ID",
+		"store_name": "Store",
+		"current_stock": "Stock",
+		"reorder_level": "Reorder Level",
+		"days_of_cover": "Days of Cover",
+		"lead_time_days": "Lead Time (Days)",
+		"historical_stockouts": "Historical Stockouts",
+		"current_stock_units": "Current Stock",
+		"units_sold": "Units Sold",
+		"category": "Category",
+		"revenue": "Revenue",
+		"profit": "Profit",
+		"recommendation": "Action",
+	}
+	rows = []
+	for item in result[:limit]:
+		values = asdict(item) if is_dataclass(item) else {"value": item}
+		rows.append({label_overrides.get(key, key.replace("_", " ").title()): value for key, value in values.items()})
+	return rows
 
 
 def _evidence_text(result: Any, limit: int = 10) -> str:
@@ -160,6 +223,7 @@ def _show_chat(data: RetailData) -> None:
 
 def main() -> None:
 	st.set_page_config(page_title="Retail Sales and Inventory Copilot", layout="wide")
+	_apply_styles()
 	st.title("Retail Sales and Inventory Copilot")
 	st.caption("Decision support for sales, inventory, and replenishment.")
 
