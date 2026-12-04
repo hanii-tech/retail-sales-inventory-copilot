@@ -136,11 +136,14 @@ the flow is:
 
 1. `query_engine.py` recognizes phrases such as `reorder`, `replenish`, or
 	 `restock`.
-2. It selects `analytics.replenishment_needs()`.
-3. Python returns products whose current stock is at or below their reorder
+2. A specific intent phrase routes directly to its analytics function. Broad
+	 keywords such as `sales` return related intent suggestions and ask the
+	 manager to clarify; questions matching multiple intents do the same.
+3. It selects `analytics.replenishment_needs()`.
+4. Python returns products whose current stock is at or below their reorder
 	 level.
-4. `gemini_service.py` sends the question and those results to Gemini.
-5. Gemini explains the supplied evidence without inventing new numbers or
+5. `gemini_service.py` sends the question and those results to Gemini.
+6. Gemini explains the supplied evidence without inventing new numbers or
 	 recommendations.
 
 Important calculations remain deterministic:

@@ -8,7 +8,12 @@ from analytics import (
 	StorePerformance,
 )
 from data_loader import load_data
-from query_engine import UnknownQuestionError, recognize_question, run_query
+from query_engine import (
+	ClarificationRequiredError,
+	UnknownQuestionError,
+	recognize_question,
+	run_query,
+)
 
 
 class QueryEngineTests(unittest.TestCase):
@@ -19,7 +24,6 @@ class QueryEngineTests(unittest.TestCase):
 	def test_routes_supported_questions(self) -> None:
 		examples = {
 			"How much did we sell?": "sales_summary",
-			"what are the sales": "sales_summary",
 				"What is our total revenue?": "sales_summary",
 				"How much profit did we make?": "sales_summary",
 			"Which products sell the most?": "product_performance",
@@ -53,6 +57,23 @@ class QueryEngineTests(unittest.TestCase):
 	def test_unknown_question_fails_clearly(self) -> None:
 		with self.assertRaises(UnknownQuestionError):
 			recognize_question("What is the weather today?")
+
+	def test_general_sales_keyword_requests_clarification(self) -> None:
+		with self.assertRaises(ClarificationRequiredError) as context:
+			recognize_question("What are the sales?")
+
+		self.assertIn("sales summary", context.exception.suggestions)
+		self.assertIn("sales trends", context.exception.suggestions)
+
+	def test_specific_sales_question_still_routes_directly(self) -> None:
+		self.assertEqual(recognize_question("What is our total revenue?").name, "sales_summary")
+
+	def test_question_matching_multiple_intents_requests_clarification(self) -> None:
+		with self.assertRaises(ClarificationRequiredError) as context:
+			recognize_question("Show sales trends and total revenue")
+
+		self.assertIn("sales trends", context.exception.suggestions)
+		self.assertIn("sales summary", context.exception.suggestions)
 
 
 if __name__ == "__main__":
